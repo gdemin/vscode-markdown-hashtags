@@ -6,6 +6,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+- fix: the Hashtag Tree no longer fails with `sortingFunction is not a function` when `markdown-hashtags.sorting.key` holds a legacy `"count"` value from 2.x; unknown values fall back to sorting by name.
+
 - in addition to "/" also "." can be used as tag separator (see [#24](https://github.com/vanadium23/markdown-hashtags/issues/24))
 
 ## [2.0.1] - 2022.07.30
