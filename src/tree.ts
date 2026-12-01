@@ -74,6 +74,18 @@ const sortingOptions: SortingFunctions = {
   },
 };
 
+// Keys used by older releases. "count" existed before 3.0 and was replaced by
+// "countFiles"/"countTags"; it is still kept in many settings.json files, where
+// it used to crash the tree view with "sortingFunction is not a function".
+const legacySortingKeys: { [key: string]: string } = {
+  count: "countFiles",
+};
+
+function getSortingFunction(sortingKey: string) {
+  // fall back to the default sorter when the configured key is unknown
+  return sortingOptions[legacySortingKeys[sortingKey] ?? sortingKey] ?? sortingOptions.name;
+}
+
 export class HashtagTree implements vscode.TreeDataProvider<HashtagTreeItem | FileTreeItem> {
   private _onDidChangeTreeData: vscode.EventEmitter<HashtagTreeItem | FileTreeItem | undefined | void> =
     new vscode.EventEmitter<HashtagTreeItem | FileTreeItem | undefined | void>();
@@ -141,7 +153,8 @@ export class HashtagTree implements vscode.TreeDataProvider<HashtagTreeItem | Fi
 
     const sortingKey = vscode.workspace.getConfiguration("markdown-hashtags").get("sorting.key") as string;
     const sortingOrder = vscode.workspace.getConfiguration("markdown-hashtags").get("sorting.order") as string;
-    const sortingFunction = sortingOptions[sortingKey];
+    // fall back to the default sorter when settings hold an unknown/legacy key
+    const sortingFunction = getSortingFunction(sortingKey);
     let sign = 1;
     if (sortingOrder === "desc") {
       sign = -1;
